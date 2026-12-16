@@ -49,7 +49,7 @@ export function createServerApp({ port = Number(process.env.PORT || 3000) } = {}
   const primaryIp = lanList[0]?.address || '127.0.0.1';
   let boundPort = port;
 
-  const getBaseUrl = () => `http://${primaryIp}:${boundPort}`;
+  const getBaseUrl = () => process.env.PUBLIC_URL?.replace(/\/+$/, '') || `http://${primaryIp}:${boundPort}`;
   const getJoinUrl = (roomCode) => `${getBaseUrl()}/?room=${encodeURIComponent(roomCode)}`;
 
   const roomManager = new RoomManager(io, { getJoinUrl });
@@ -57,6 +57,10 @@ export function createServerApp({ port = Number(process.env.PORT || 3000) } = {}
   app.use(express.json());
   app.use('/shared', express.static(path.join(ROOT_DIR, 'shared')));
   app.use(express.static(path.join(ROOT_DIR, 'public')));
+
+  app.get('/health', (_req, res) => {
+    res.status(200).json({ ok: true });
+  });
 
   app.get('/api/server-info', async (req, res) => {
     try {
